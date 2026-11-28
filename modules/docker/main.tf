@@ -47,24 +47,24 @@ locals {
   engine_env = merge(
     module.contract.engine_env,
     {
-      SCHEDULER_AUTH_MODE       = "shared-secret"
-      SCHEDULER_SHARED_SECRET   = random_password.scheduler.result
-      RENDER_DISPATCH           = "pull"
-      RUN_MIGRATIONS_ON_BOOT    = "true"
-      DATABASE_URL              = local.database_url
-      REDIS_HOST                = local.redis_host
-      REDIS_PORT                = tostring(var.redis.port)
-      REDIS_PASSWORD            = local.redis_password
-      REDIS_TLS                 = tostring(local.redis_tls)
-      JWT_SECRET                = random_password.jwt.result
-      LICENSE_KEY               = var.license_key
-      STORAGE_DRIVER            = "s3"
-      STORAGE_BUCKET            = local.bucket
-      STORAGE_S3_REGION         = local.storage_region
-      STORAGE_S3_ENDPOINT       = local.storage_endpoint
-      AWS_ACCESS_KEY_ID         = local.storage_key
-      AWS_SECRET_ACCESS_KEY     = local.storage_secret
-      SESSION_COOKIE_SECURE     = "true"
+      SCHEDULER_AUTH_MODE     = "shared-secret"
+      SCHEDULER_SHARED_SECRET = random_password.scheduler.result
+      RENDER_DISPATCH         = "pull"
+      RUN_MIGRATIONS_ON_BOOT  = "true"
+      DATABASE_URL            = local.database_url
+      REDIS_HOST              = local.redis_host
+      REDIS_PORT              = tostring(var.redis.port)
+      REDIS_PASSWORD          = local.redis_password
+      REDIS_TLS               = tostring(local.redis_tls)
+      JWT_SECRET              = random_password.jwt.result
+      LICENSE_KEY             = var.license_key
+      STORAGE_DRIVER          = "s3"
+      STORAGE_BUCKET          = local.bucket
+      STORAGE_S3_REGION       = local.storage_region
+      STORAGE_S3_ENDPOINT     = local.storage_endpoint
+      AWS_ACCESS_KEY_ID       = local.storage_key
+      AWS_SECRET_ACCESS_KEY   = local.storage_secret
+      SESSION_COOKIE_SECURE   = "true"
     },
     var.secrets,
   )

@@ -31,5 +31,5 @@ output "secret_refs" {
 
 output "db_endpoint" {
   description = "Postgres host and port the engine uses."
-  value       = "${local.postgres_host}:${var.postgres.port}"
+  value       = nonsensitive("${local.postgres_host}:${var.postgres.port}")
 }

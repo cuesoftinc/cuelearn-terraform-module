@@ -272,13 +272,13 @@ resource "google_secret_manager_secret_iam_member" "engine" {
 # ---- engine ----
 
 resource "google_cloud_run_v2_service" "engine" {
-  project             = var.project_id
-  name                = local.engine_name
-  location            = local.region
-  ingress             = "INGRESS_TRAFFIC_ALL"
+  project              = var.project_id
+  name                 = local.engine_name
+  location             = local.region
+  ingress              = "INGRESS_TRAFFIC_ALL"
   invoker_iam_disabled = true
-  deletion_protection = local.production
-  labels              = local.labels
+  deletion_protection  = local.production
+  labels               = local.labels
 
   template {
     service_account = google_service_account.engine.email
