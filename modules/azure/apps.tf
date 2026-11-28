@@ -13,7 +13,7 @@ resource "azurerm_container_app" "engine" {
 
   identity {
     type         = "UserAssigned"
-    identity_ids = [azurerm_user_assigned_identity.apps.id]
+    identity_ids = [azurerm_user_assigned_identity.engine.id]
   }
 
   dynamic "secret" {
@@ -21,7 +21,7 @@ resource "azurerm_container_app" "engine" {
     content {
       name                = secret.value
       key_vault_secret_id = local.kv_secret_ids[secret.key]
-      identity            = azurerm_user_assigned_identity.apps.id
+      identity            = azurerm_user_assigned_identity.engine.id
     }
   }
 
@@ -84,8 +84,8 @@ resource "azurerm_container_app" "engine" {
   }
 
   depends_on = [
-    azurerm_role_assignment.apps_secrets,
-    azurerm_role_assignment.apps_blob,
+    azurerm_role_assignment.engine_secrets,
+    azurerm_role_assignment.engine_blob,
     azurerm_postgresql_flexible_server_database.this,
     azurerm_private_endpoint.redis,
     azurerm_private_endpoint.blob,
@@ -137,13 +137,13 @@ resource "azurerm_container_app" "render" {
 
   identity {
     type         = "UserAssigned"
-    identity_ids = [azurerm_user_assigned_identity.apps.id]
+    identity_ids = [azurerm_user_assigned_identity.render.id]
   }
 
   secret {
     name                = local.kv_secret_name["SCHEDULER_SHARED_SECRET"]
     key_vault_secret_id = local.kv_secret_ids["SCHEDULER_SHARED_SECRET"]
-    identity            = azurerm_user_assigned_identity.apps.id
+    identity            = azurerm_user_assigned_identity.render.id
   }
 
   template {
@@ -175,7 +175,7 @@ resource "azurerm_container_app" "render" {
     }
   }
 
-  depends_on = [azurerm_role_assignment.apps_secrets]
+  depends_on = [azurerm_role_assignment.render_secret]
 }
 
 resource "azurerm_container_app_job" "scheduler" {
@@ -190,13 +190,13 @@ resource "azurerm_container_app_job" "scheduler" {
 
   identity {
     type         = "UserAssigned"
-    identity_ids = [azurerm_user_assigned_identity.apps.id]
+    identity_ids = [azurerm_user_assigned_identity.jobs.id]
   }
 
   secret {
     name                = local.kv_secret_name["SCHEDULER_SHARED_SECRET"]
     key_vault_secret_id = local.kv_secret_ids["SCHEDULER_SHARED_SECRET"]
-    identity            = azurerm_user_assigned_identity.apps.id
+    identity            = azurerm_user_assigned_identity.jobs.id
   }
 
   schedule_trigger_config {
@@ -221,7 +221,7 @@ resource "azurerm_container_app_job" "scheduler" {
     }
   }
 
-  depends_on = [azurerm_role_assignment.apps_secrets]
+  depends_on = [azurerm_role_assignment.jobs_secret]
 }
 
 resource "azurerm_container_app_environment_managed_certificate" "this" {

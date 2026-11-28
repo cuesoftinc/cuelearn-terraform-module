@@ -86,7 +86,7 @@ locals {
       STORAGE_DRIVER         = "azblob"
       STORAGE_BUCKET         = local.create_store ? azurerm_storage_container.uploads[0].name : local.uploads_name
       STORAGE_AZURE_ACCOUNT  = local.store_account
-      AZURE_CLIENT_ID        = azurerm_user_assigned_identity.apps.client_id
+      AZURE_CLIENT_ID        = azurerm_user_assigned_identity.engine.client_id
       REDIS_HOST             = local.redis_host
       REDIS_PORT             = tostring(local.redis_port)
       REDIS_TLS              = tostring(local.redis_tls)
@@ -126,8 +126,24 @@ resource "azurerm_container_app_environment" "this" {
   }
 }
 
-resource "azurerm_user_assigned_identity" "apps" {
-  name                = "${var.name}-apps"
+resource "azurerm_user_assigned_identity" "engine" {
+  name                = "${var.name}-engine"
+  resource_group_name = local.rg_name
+  location            = local.location
+  tags                = var.tags
+  depends_on          = [azurerm_resource_group.this]
+}
+
+resource "azurerm_user_assigned_identity" "render" {
+  name                = "${var.name}-render"
+  resource_group_name = local.rg_name
+  location            = local.location
+  tags                = var.tags
+  depends_on          = [azurerm_resource_group.this]
+}
+
+resource "azurerm_user_assigned_identity" "jobs" {
+  name                = "${var.name}-jobs"
   resource_group_name = local.rg_name
   location            = local.location
   tags                = var.tags

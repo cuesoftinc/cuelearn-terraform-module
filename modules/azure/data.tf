@@ -17,10 +17,23 @@ resource "azurerm_role_assignment" "deployer_secrets" {
   principal_id         = data.azurerm_client_config.current.object_id
 }
 
-resource "azurerm_role_assignment" "apps_secrets" {
+# The engine reads every secret; the render worker and the scheduled jobs read only the scheduler secret.
+resource "azurerm_role_assignment" "engine_secrets" {
   scope                = azurerm_key_vault.this.id
   role_definition_name = "Key Vault Secrets User"
-  principal_id         = azurerm_user_assigned_identity.apps.principal_id
+  principal_id         = azurerm_user_assigned_identity.engine.principal_id
+}
+
+resource "azurerm_role_assignment" "render_secret" {
+  scope                = "${azurerm_key_vault.this.id}/secrets/${azurerm_key_vault_secret.this["SCHEDULER_SHARED_SECRET"].name}"
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_user_assigned_identity.render.principal_id
+}
+
+resource "azurerm_role_assignment" "jobs_secret" {
+  scope                = "${azurerm_key_vault.this.id}/secrets/${azurerm_key_vault_secret.this["SCHEDULER_SHARED_SECRET"].name}"
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_user_assigned_identity.jobs.principal_id
 }
 
 resource "azurerm_key_vault_secret" "this" {
@@ -117,9 +130,9 @@ resource "azurerm_storage_container" "uploads" {
   container_access_type = "private"
 }
 
-resource "azurerm_role_assignment" "apps_blob" {
+resource "azurerm_role_assignment" "engine_blob" {
   count                = local.create_store ? 1 : 0
   scope                = azurerm_storage_account.this[0].id
   role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = azurerm_user_assigned_identity.apps.principal_id
+  principal_id         = azurerm_user_assigned_identity.engine.principal_id
 }
