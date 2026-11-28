@@ -20,7 +20,7 @@ tfvars: ## Copy the example partner.tfvars for CLOUD (edit it before deploying)
 	cp examples/$(CLOUD)/partner.tfvars.example $(TFVARS)
 
 deploy: ## Apply to CLOUD, creating the state bucket and printing the DNS records (ACTION=plan|destroy changes the action)
-	CLOUD="$(CLOUD)" TFVARS="$(TFVARS)" NAME="$(NAME)" ./deploy.sh $(ACTION)
+	CLOUD="$(CLOUD)" TFVARS="$(TFVARS)" NAME="$(NAME)" ./deploy.sh "$(ACTION)"
 
 plan: ACTION = plan
 plan: deploy ## Plan against CLOUD without changing anything
