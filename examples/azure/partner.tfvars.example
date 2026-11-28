@@ -1,0 +1,10 @@
+subscription_id   = "00000000-0000-0000-0000-000000000000"
+domain            = "learn.example.com"
+region            = "eastus"
+super_admin_email = "owner@example.com"
+institution_name  = "Example Academy"
+
+# Put license_key and secrets in TF_VAR_ environment variables or a private tfvars file, never in version control.
+# 1. tofu init -backend-config="resource_group_name=..." -backend-config="storage_account_name=..." -backend-config="container_name=..." -backend-config="key=cuelearn.tfstate"
+# 2. tofu apply -var-file=partner.tfvars, then create the dns_records output at your DNS host.
+# 3. Set custom_domains_bound = true and apply again to bind the hostnames with managed certificates.
