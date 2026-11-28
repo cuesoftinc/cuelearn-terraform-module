@@ -1,0 +1,14 @@
+# Copy to partner.tfvars next to deploy.sh and fill in. Never commit partner.tfvars.
+domain            = "learn.example.com"
+license_key       = "paste-the-licence-key-Cuesoft-issued"
+super_admin_email = "owner@example.com"
+institution_name  = "Example Academy"
+public_ip         = "203.0.113.10"
+acme_email        = "ops@example.com"
+
+# Partner-held settings, stored by the module (Docker: container environment).
+# secrets = {
+#   GOOGLE_CLIENT_ID     = "..."
+#   GOOGLE_CLIENT_SECRET = "..."
+#   BREVO_API_KEY        = "..."
+# }

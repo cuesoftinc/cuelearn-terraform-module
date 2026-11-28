@@ -1,0 +1,14 @@
+# Copy to partner.tfvars next to deploy.sh and fill in. Never commit partner.tfvars.
+project_id        = "my-partner-project"
+region            = "us-central1"
+domain            = "learn.example.com"
+license_key       = "paste-the-licence-key-Cuesoft-issued"
+super_admin_email = "owner@example.com"
+institution_name  = "Example Academy"
+
+# Partner-held settings, stored in Secret Manager.
+# secrets = {
+#   GOOGLE_CLIENT_ID     = "..."
+#   GOOGLE_CLIENT_SECRET = "..."
+#   BREVO_API_KEY        = "..."
+# }

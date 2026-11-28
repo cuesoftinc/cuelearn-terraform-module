@@ -6,7 +6,7 @@ locals {
   api_host    = "${var.api_subdomain}.${var.domain}"
   client_host = "${var.client_subdomain}.${var.domain}"
 
-  # Mirrors the Cuelearn scheduler jobs in the Cuesoft stack (Pulumi.cuesoft.yaml:1657-1665).
+  # The engine's five scheduled jobs: each is POST /internal/jobs/<name> on the engine.
   scheduler_jobs = [
     { name = "parent-weekly-report", schedule = "0 17 * * 0", attempt_deadline_seconds = 300 },
     { name = "completion-sweep", schedule = "* * * * *", attempt_deadline_seconds = 300 },
