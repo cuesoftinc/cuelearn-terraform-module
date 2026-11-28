@@ -70,7 +70,7 @@ resource "aws_ecs_task_definition" "service" {
   for_each = {
     engine  = { cpu = 1024, memory = 2048, task_role = aws_iam_role.engine.arn }
     console = { cpu = 512, memory = 1024, task_role = null }
-    render  = { cpu = 4096, memory = 8192, task_role = null }
+    render  = { cpu = 4096, memory = 8192, task_role = aws_iam_role.render.arn }
   }
 
   family                   = "${var.name}-${each.key}"
@@ -78,7 +78,7 @@ resource "aws_ecs_task_definition" "service" {
   network_mode             = "awsvpc"
   cpu                      = each.value.cpu
   memory                   = each.value.memory
-  execution_role_arn       = aws_iam_role.execution.arn
+  execution_role_arn       = aws_iam_role.execution[each.key].arn
   task_role_arn            = each.value.task_role
   tags                     = local.tags
 
