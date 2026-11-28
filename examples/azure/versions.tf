@@ -17,6 +17,11 @@ terraform {
 }
 
 provider "azurerm" {
-  features {}
+  # The storage account has no public endpoint, so Terraform skips its data-plane reads.
+  features {
+    storage {
+      data_plane_available = false
+    }
+  }
   subscription_id = var.subscription_id
 }

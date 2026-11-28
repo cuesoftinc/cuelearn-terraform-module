@@ -42,7 +42,9 @@ resource "azurerm_postgresql_flexible_server" "this" {
   administrator_password        = random_password.db.result
   sku_name                      = var.postgres_sku_name
   storage_mb                    = local.pg_storage
-  public_network_access_enabled = true
+  public_network_access_enabled = false
+  delegated_subnet_id           = azurerm_subnet.postgres.id
+  private_dns_zone_id           = azurerm_private_dns_zone.postgres[0].id
   tags                          = var.tags
 
   dynamic "high_availability" {
@@ -55,15 +57,7 @@ resource "azurerm_postgresql_flexible_server" "this" {
   lifecycle {
     ignore_changes = [zone, high_availability[0].standby_availability_zone]
   }
-  depends_on = [azurerm_resource_group.this]
-}
-
-resource "azurerm_postgresql_flexible_server_firewall_rule" "azure_services" {
-  count            = local.create_pg ? 1 : 0
-  name             = "allow-azure-services"
-  server_id        = azurerm_postgresql_flexible_server.this[0].id
-  start_ip_address = "0.0.0.0"
-  end_ip_address   = "0.0.0.0"
+  depends_on = [azurerm_private_dns_zone_virtual_network_link.postgres]
 }
 
 resource "azurerm_postgresql_flexible_server_database" "this" {
@@ -81,7 +75,7 @@ resource "azurerm_managed_redis" "this" {
   location                  = local.location
   sku_name                  = var.redis_sku_name
   high_availability_enabled = nonsensitive(var.redis.high_availability)
-  public_network_access     = "Enabled"
+  public_network_access     = "Disabled"
   tags                      = var.tags
 
   default_database {
@@ -102,6 +96,7 @@ resource "azurerm_storage_account" "this" {
   account_replication_type        = "LRS"
   min_tls_version                 = "TLS1_2"
   allow_nested_items_to_be_public = false
+  public_network_access_enabled   = false
   tags                            = var.tags
 
   blob_properties {

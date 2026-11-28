@@ -87,7 +87,8 @@ resource "azurerm_container_app" "engine" {
     azurerm_role_assignment.apps_secrets,
     azurerm_role_assignment.apps_blob,
     azurerm_postgresql_flexible_server_database.this,
-    azurerm_postgresql_flexible_server_firewall_rule.azure_services,
+    azurerm_private_endpoint.redis,
+    azurerm_private_endpoint.blob,
   ]
 }
 

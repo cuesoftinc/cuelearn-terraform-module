@@ -116,7 +116,14 @@ resource "azurerm_container_app_environment" "this" {
   resource_group_name        = local.rg_name
   location                   = local.location
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
+  infrastructure_subnet_id   = azurerm_subnet.apps.id
   tags                       = var.tags
+
+  # The Consumption profile allows up to 4 vCPU and 8Gi per replica, which the render worker uses.
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 }
 
 resource "azurerm_user_assigned_identity" "apps" {

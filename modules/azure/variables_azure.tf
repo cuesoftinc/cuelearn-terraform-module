@@ -33,3 +33,9 @@ variable "custom_domains_bound" {
   type        = bool
   default     = false
 }
+
+variable "vnet_cidr" {
+  description = "Address space of the virtual network the apps, Postgres and private endpoints share (split into three /24 subnets)."
+  type        = string
+  default     = "10.20.0.0/16"
+}
