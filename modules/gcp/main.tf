@@ -201,15 +201,16 @@ resource "google_sql_user" "this" {
 }
 
 resource "google_redis_instance" "this" {
-  count                   = var.redis.create ? 1 : 0
-  project                 = var.project_id
-  name                    = "${var.name}-redis"
-  region                  = local.region
-  tier                    = var.redis.high_availability ? "STANDARD_HA" : "BASIC"
-  memory_size_gb          = var.redis.memory_gb
-  redis_version           = "REDIS_7_2"
-  authorized_network      = google_compute_network.this.id
-  auth_enabled            = true
+  count              = var.redis.create ? 1 : 0
+  project            = var.project_id
+  name               = "${var.name}-redis"
+  region             = local.region
+  tier               = var.redis.high_availability ? "STANDARD_HA" : "BASIC"
+  memory_size_gb     = var.redis.memory_gb
+  redis_version      = "REDIS_7_2"
+  authorized_network = google_compute_network.this.id
+  auth_enabled       = true
+  # The engine's REDIS_TLS verifies against the system roots only, so Memorystore's per-instance CA cannot be used: traffic stays inside the private network, with AUTH on.
   transit_encryption_mode = "DISABLED"
   labels                  = local.labels
   depends_on              = [google_project_service.apis]

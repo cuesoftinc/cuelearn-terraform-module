@@ -36,6 +36,14 @@ need() { command -v "$1" > /dev/null 2>&1 || { echo "Install the $1 CLI first." 
 DIR="examples/$CLOUD"
 BACKEND=()
 
+# A random suffix keeps the state bucket name unguessable; it is created on the first run and kept in .deploy-suffix.
+SUFFIX_FILE="$PWD/.deploy-suffix"
+if [ ! -s "$SUFFIX_FILE" ]; then
+  od -An -tx1 -N6 /dev/urandom | tr -d ' \n' > "$SUFFIX_FILE"
+  chmod 600 "$SUFFIX_FILE"
+fi
+SUFFIX="$(cat "$SUFFIX_FILE")"
+
 case "$CLOUD" in
   gcp)
     need gcloud
@@ -43,8 +51,11 @@ case "$CLOUD" in
     REGION="$(tfvar region)"
     REGION="${REGION:-us-central1}"
     [ -n "$PROJECT" ] || { echo "project_id is missing from $TFVARS" >&2; exit 2; }
-    BUCKET="$PROJECT-$NAME-tfstate"
-    if ! gcloud storage buckets describe "gs://$BUCKET" --project "$PROJECT" > /dev/null 2>&1; then
+    BUCKET="$PROJECT-$NAME-tfstate-$SUFFIX"
+    PROJECT_NUMBER="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
+    if OWNER="$(gcloud storage buckets describe "gs://$BUCKET" --format='value(project_number)' 2> /dev/null)"; then
+      [ "$OWNER" = "$PROJECT_NUMBER" ] || { echo "Bucket gs://$BUCKET belongs to another project ($OWNER); refusing to use it." >&2; exit 1; }
+    else
       gcloud storage buckets create "gs://$BUCKET" --project "$PROJECT" --location "$REGION" \
         --uniform-bucket-level-access --public-access-prevention
       gcloud storage buckets update "gs://$BUCKET" --project "$PROJECT" --versioning
@@ -56,8 +67,9 @@ case "$CLOUD" in
     REGION="$(tfvar region)"
     REGION="${REGION:-us-east-1}"
     ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
-    BUCKET="$NAME-tfstate-$ACCOUNT"
-    if ! aws s3api head-bucket --bucket "$BUCKET" > /dev/null 2>&1; then
+    BUCKET="$NAME-tfstate-$ACCOUNT-$SUFFIX"
+    # --expected-bucket-owner makes the check fail for a bucket in another account; creating over one that exists elsewhere then fails too.
+    if ! aws s3api head-bucket --bucket "$BUCKET" --expected-bucket-owner "$ACCOUNT" > /dev/null 2>&1; then
       if [ "$REGION" = "us-east-1" ]; then
         aws s3api create-bucket --bucket "$BUCKET" --region "$REGION" > /dev/null
       else
@@ -78,7 +90,7 @@ case "$CLOUD" in
     REGION="$(tfvar region)"
     REGION="${REGION:-eastus}"
     RG="$NAME-tfstate"
-    SA="cltf$(printf '%s' "$SUB" | shasum | cut -c1-16)"
+    SA="cltf$(printf '%s' "$SUB$SUFFIX" | shasum | cut -c1-16)"
     az group create --subscription "$SUB" --name "$RG" --location "$REGION" > /dev/null
     if ! az storage account show --subscription "$SUB" --resource-group "$RG" --name "$SA" > /dev/null 2>&1; then
       az storage account create --subscription "$SUB" --resource-group "$RG" --name "$SA" --location "$REGION" \

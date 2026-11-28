@@ -83,6 +83,9 @@ locals {
 
     ${module.contract.api_host} {
     ${local.caddy_tls}  encode zstd gzip
+      # The cron and render containers reach the engine on the private network; the public host never serves these routes.
+      @internal path /internal/* /v1/internal/*
+      respond @internal 404
       reverse_proxy ${local.engine_host}:8080
     }
 
