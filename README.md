@@ -23,13 +23,13 @@ Every target takes the same inputs and gives the same outputs (the contract in [
 ```bash
 git clone https://github.com/cuesoftinc/cuelearn-terraform-module.git
 cd cuelearn-terraform-module
-cp examples/gcp/partner.tfvars.example partner.tfvars   # or examples/docker, aws, azure
+make tfvars CLOUD=gcp   # or docker, aws, azure
 $EDITOR partner.tfvars
-CLOUD=gcp ./deploy.sh plan
-CLOUD=gcp ./deploy.sh        # apply
+make plan CLOUD=gcp
+make deploy CLOUD=gcp   # apply
 ```
 
-`deploy.sh` reads `partner.tfvars`, creates the remote state bucket for `gcp`, `aws` and `azure` (versioned, encrypted, private, owned by you), runs `init` and the action, and prints the DNS records to create. `partner.tfvars` holds secrets: it is git-ignored, keep it out of version control. State holds secrets too, so keep the state bucket private.
+`make deploy` runs `deploy.sh`, which reads `partner.tfvars`, creates the remote state bucket for `gcp`, `aws` and `azure` (versioned, encrypted, private, owned by you), runs `init` and the action, and prints the DNS records to create. `partner.tfvars` holds secrets: it is git-ignored, keep it out of version control. State holds secrets too, so keep the state bucket private.
 
 Run it from the cloud's own shell (Google Cloud Shell, AWS CloudShell, Azure Cloud Shell) and the CLI is already signed in.
 
@@ -99,14 +99,21 @@ Google Meet links, YouTube publishing and Places lookup need Google Workspace or
 ## Remove everything
 
 ```bash
-CLOUD=gcp ./deploy.sh destroy
+make destroy CLOUD=gcp
 ```
 
 Production databases are deletion protected: turn protection off in your cloud first. The state bucket created by `deploy.sh` is kept; delete it yourself when done.
 
 ## Checks
 
-`scripts/check-contract.sh` fails if a target drifts from the shared contract. Each module and example passes `tofu validate` and `tflint`.
+`make check` runs every check (`make help` lists the rest):
+
+```bash
+make contract-check   # fails if a target drifts from the shared contract
+make validate         # tofu validate on each module and example
+make lint             # tflint on each module and example
+make fmt              # format the Terraform files
+```
 
 ## Licence
 
