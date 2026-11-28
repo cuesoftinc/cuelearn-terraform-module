@@ -1,0 +1,9 @@
+region            = "us-east-1"
+domain            = "learn.example.com"
+super_admin_email = "owner@example.com"
+institution_name  = "Example Academy"
+
+# Put license_key and secrets in TF_VAR_ environment variables or a private tfvars file, never in version control.
+# 1. tofu init -backend-config="bucket=..." -backend-config="key=cuelearn.tfstate" -backend-config="region=..."
+# 2. tofu apply -var-file=partner.tfvars, then create the dns_records output at your DNS host (or set dns_zone_id for Route 53).
+# 3. Once the certificate is issued, set certificate_validated = true and apply again to enable HTTPS.
