@@ -1,0 +1,10 @@
+output "api_host" { value = local.api_host }
+output "client_host" { value = local.client_host }
+output "api_url" { value = "https://${local.api_host}" }
+output "client_url" { value = "https://${local.client_host}" }
+output "ready_url" { value = "https://${local.api_host}/ready" }
+output "scheduler_jobs" { value = local.scheduler_jobs }
+output "engine_env" { value = local.engine_env }
+output "engine_image" { value = "${var.engine_image}:${var.image_tag}" }
+output "client_image" { value = "${var.client_image}:${var.client_image_tag}" }
+output "render_image" { value = "${var.render_image}:${var.render_image_tag}" }
