@@ -91,6 +91,7 @@ Google Meet links, YouTube publishing and Places lookup need Google Workspace or
 ## How the pieces work
 
 - **Scheduled jobs.** Five jobs (`completion-sweep`, `revoice`, `lesson-drafts` every minute, `lesson-opens` daily, `parent-weekly-report` weekly) are `POST /internal/jobs/<name>` calls. On Google Cloud, Cloud Scheduler signs them; elsewhere a cron container, EventBridge or a Container Apps job sends the generated shared secret as a bearer token (`SCHEDULER_AUTH_MODE=shared-secret`).
+- **AWS schedules** use EventBridge API destinations, which give up waiting after 5 seconds: a job that takes longer shows as failed in EventBridge while the engine keeps working, and the next tick is the retry.
 - **Lesson video renders.** On Google Cloud the engine starts a Cloud Run job per export. Elsewhere render workers ask the engine for work (`RENDER_DISPATCH=pull`), so add workers for more parallel renders. Each worker needs 4 vCPU and 8 GiB.
 - **Migrations** run when the engine boots. The first deploy runs one engine instance so one boot migrates.
 - **Images are amd64 only.**
