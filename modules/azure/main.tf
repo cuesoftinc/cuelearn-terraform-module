@@ -80,16 +80,17 @@ locals {
   engine_plain_env = merge(
     module.contract.engine_env,
     {
-      SCHEDULER_AUTH_MODE    = "shared-secret"
-      RENDER_DISPATCH        = "pull"
-      RUN_MIGRATIONS_ON_BOOT = "true"
-      STORAGE_DRIVER         = "azblob"
-      STORAGE_BUCKET         = local.create_store ? azurerm_storage_container.uploads[0].name : local.uploads_name
-      STORAGE_AZURE_ACCOUNT  = local.store_account
-      AZURE_CLIENT_ID        = azurerm_user_assigned_identity.engine.client_id
-      REDIS_HOST             = local.redis_host
-      REDIS_PORT             = tostring(local.redis_port)
-      REDIS_TLS              = tostring(local.redis_tls)
+      SCHEDULER_AUTH_MODE            = "shared-secret"
+      RENDER_DISPATCH                = "pull"
+      RUN_MIGRATIONS_ON_BOOT         = "true"
+      STORAGE_DRIVER                 = "azblob"
+      STORAGE_BUCKET                 = local.create_store ? azurerm_storage_container.uploads[0].name : local.uploads_name
+      STORAGE_AZURE_ACCOUNT          = local.store_account
+      AZURE_CLIENT_ID                = azurerm_user_assigned_identity.engine.client_id
+      REDIS_HOST                     = local.redis_host
+      REDIS_PORT                     = tostring(local.redis_port)
+      REDIS_TLS                      = tostring(local.redis_tls)
+      DATABASE_STARTUP_RETRY_SECONDS = "60"
     },
   )
 }

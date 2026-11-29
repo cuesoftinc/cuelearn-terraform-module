@@ -45,7 +45,8 @@ locals {
   redis_host     = var.redis.create ? google_redis_instance.this[0].host : var.redis.host
   redis_port     = var.redis.create ? google_redis_instance.this[0].port : var.redis.port
   redis_password = var.redis.create ? google_redis_instance.this[0].auth_string : var.redis.password
-  redis_tls      = var.redis.create ? false : var.redis.tls
+  redis_tls      = var.redis.create ? true : var.redis.tls
+  redis_create   = nonsensitive(var.redis.create)
 
   bucket = var.storage.create ? google_storage_bucket.uploads[0].name : var.storage.bucket
 
@@ -73,9 +74,14 @@ locals {
       REDIS_PASSWORD = local.redis_password
       LICENSE_KEY    = var.license_key
     },
+    local.redis_create ? { REDIS_CA_CERT = join("\n", [for c in google_redis_instance.this[0].server_ca_certs : c.cert]) } : {},
     var.secrets,
   )
-  secret_names = concat(["JWT_SECRET", "DATABASE_URL", "REDIS_PASSWORD", "LICENSE_KEY"], nonsensitive(keys(var.secrets)))
+  secret_names = concat(
+    ["JWT_SECRET", "DATABASE_URL", "REDIS_PASSWORD", "LICENSE_KEY"],
+    local.redis_create ? ["REDIS_CA_CERT"] : [],
+    nonsensitive(keys(var.secrets)),
+  )
 }
 
 # ---- identities ----
@@ -201,17 +207,16 @@ resource "google_sql_user" "this" {
 }
 
 resource "google_redis_instance" "this" {
-  count              = var.redis.create ? 1 : 0
-  project            = var.project_id
-  name               = "${var.name}-redis"
-  region             = local.region
-  tier               = var.redis.high_availability ? "STANDARD_HA" : "BASIC"
-  memory_size_gb     = var.redis.memory_gb
-  redis_version      = "REDIS_7_2"
-  authorized_network = google_compute_network.this.id
-  auth_enabled       = true
-  # The engine's REDIS_TLS verifies against the system roots only, so Memorystore's per-instance CA cannot be used: traffic stays inside the private network, with AUTH on.
-  transit_encryption_mode = "DISABLED"
+  count                   = var.redis.create ? 1 : 0
+  project                 = var.project_id
+  name                    = "${var.name}-redis"
+  region                  = local.region
+  tier                    = var.redis.high_availability ? "STANDARD_HA" : "BASIC"
+  memory_size_gb          = var.redis.memory_gb
+  redis_version           = "REDIS_7_2"
+  authorized_network      = google_compute_network.this.id
+  auth_enabled            = true
+  transit_encryption_mode = "SERVER_AUTHENTICATION"
   labels                  = local.labels
   depends_on              = [google_project_service.apis]
 }

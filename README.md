@@ -51,9 +51,9 @@ Run it from the cloud's own shell (Google Cloud Shell, AWS CloudShell, Azure Clo
 | `super_admin_email`, `institution_name` | The first Owner and the institution created at boot |
 | `secrets` | Your own keys, stored in the cloud's secret store (see below) |
 | `extra_env` | Extra non-secret engine settings |
-| `postgres`, `redis`, `storage` | `create = true` (default) builds one; `create = false` uses yours (`host`, `password`, `bucket`) |
+| `postgres`, `redis`, `storage` | `create = true` (default) builds one; `create = false` uses yours (`host`, `password`, `bucket`). `redis.ca_cert` is the PEM of a private CA that signed your Redis (`docker` target; elsewhere put it in `secrets` as `REDIS_CA_CERT`) |
 | `static_egress` | Fixed outbound IP, for payment or bank APIs that allowlist an address |
-| `datadog_enabled`, `datadog_site` | Start the engine through Datadog's wrapper; put `DD_API_KEY` in `secrets` |
+| `datadog_enabled`, `datadog_site` | `false` (default): the engine starts directly with tracing disabled (`DD_TRACE_ENABLED=false`). `true`: the engine starts through Datadog's wrapper; put `DD_API_KEY` in `secrets` |
 
 Each example folder has the target-specific settings (project, region, instance sizes) in its `variables.tf`.
 
@@ -84,7 +84,7 @@ A deployed engine signs people in with Google (the three `GOOGLE_` settings abov
 | Email (invitations, weekly parent report) | `BREVO_API_KEY`, `BREVO_FROM_EMAIL` in `secrets` |
 | WhatsApp reports | `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` in `secrets` |
 | AI outlines, assistant and voice | A Gemini-compatible gateway: `GEMINI_PROXY_URL` in `extra_env` and `GEMINI_PROXY_KEY` in `secrets` |
-| Catalogue and certificates | `SERVICE_KEY` in `secrets`, agreed with Cuesoft |
+| Catalogue and certificates | `SERVICE_KEY` in `secrets`. It must equal the `SERVICE_KEY` of the Cueprise deployment the engine talks to (`licensing_api_url`), or every call between the two fails |
 
 Google Meet links, YouTube publishing and Places lookup need Google Workspace or Google API credentials and answer 503 until configured.
 
@@ -93,6 +93,9 @@ Google Meet links, YouTube publishing and Places lookup need Google Workspace or
 - **Scheduled jobs.** Five jobs (`completion-sweep`, `revoice`, `lesson-drafts` every minute, `lesson-opens` daily, `parent-weekly-report` weekly) are `POST /internal/jobs/<name>` calls. On Google Cloud, Cloud Scheduler signs them; elsewhere a cron container, EventBridge or a Container Apps job sends the generated shared secret as a bearer token (`SCHEDULER_AUTH_MODE=shared-secret`).
 - **AWS schedules** use EventBridge API destinations, which give up waiting after 5 seconds: a job that takes longer shows as failed in EventBridge while the engine keeps working, and the next tick is the retry.
 - **Lesson video renders.** On Google Cloud the engine starts a Cloud Run job per export. Elsewhere render workers ask the engine for work (`RENDER_DISPATCH=pull`), so add workers for more parallel renders. Each worker needs 4 vCPU and 8 GiB.
+- **Memorystore CA (Google Cloud).** The created Redis serves TLS with its own per-instance CA on port 6378. The module stores that CA in Secret Manager as `REDIS_CA_CERT` and the engine adds it to its trusted roots.
+- **Database startup retry.** At boot the engine retries the first database connection and the migrations for `DATABASE_STARTUP_RETRY_SECONDS` (engine default 180). On Azure the module sets 60.
+- **Container health.** The `docker` and `aws` engine containers run `/cuelearn healthcheck`, which asks the engine's own `/ready`. It needs an engine image that has the subcommand (the default `image_tag`); an older pinned `image_tag` fails the check.
 - **Migrations** run when the engine boots. The first deploy runs one engine instance so one boot migrates.
 - **Images are amd64 only.**
 
