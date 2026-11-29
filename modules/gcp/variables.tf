@@ -48,10 +48,10 @@ variable "client_subdomain" {
 variable "image_tag" {
   description = "Pinned engine release (cuesoft/cuelearn), never latest."
   type        = string
-  default     = "v1.15.0"
+  default     = "v1.18.0"
   validation {
     condition     = can(regex("^v[0-9]+\\.[0-9]+\\.[0-9]+$", var.image_tag))
-    error_message = "image_tag must be a release such as v1.15.0."
+    error_message = "image_tag must be a release such as v1.18.0."
   }
 }
 
@@ -133,13 +133,14 @@ variable "postgres" {
 }
 
 variable "redis" {
-  description = "Redis or Valkey: create one (default) or use an existing server (create = false with host)."
+  description = "Redis or Valkey: create one (default) or use an existing server (create = false with host). ca_cert is the PEM of a CA that signed an existing server (tls = true), applied by the docker target; other targets take it as REDIS_CA_CERT in secrets."
   type = object({
     create            = optional(bool, true)
     host              = optional(string, "")
     port              = optional(number, 6379)
     password          = optional(string, "")
     tls               = optional(bool, false)
+    ca_cert           = optional(string, "")
     memory_gb         = optional(number, 1)
     high_availability = optional(bool, false)
   })

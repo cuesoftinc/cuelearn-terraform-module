@@ -47,6 +47,13 @@ locals {
       portMappings = [{ containerPort = 8080, protocol = "tcp" }]
       environment  = [for k in sort(keys(local.engine_environment)) : { name = k, value = local.engine_environment[k] }]
       secrets      = local.engine_secrets
+      healthCheck = {
+        command     = ["CMD", "/cuelearn", "healthcheck"]
+        interval    = 10
+        timeout     = 6
+        retries     = 6
+        startPeriod = 60
+      }
     }, local.engine_command)
     console = {
       name         = "console"

@@ -66,6 +66,7 @@ locals {
       AWS_SECRET_ACCESS_KEY   = local.storage_secret
       SESSION_COOKIE_SECURE   = "true"
     },
+    var.redis.ca_cert == "" ? {} : { REDIS_CA_CERT = var.redis.ca_cert },
     var.secrets,
   )
 
@@ -261,6 +262,13 @@ resource "docker_container" "engine" {
   env        = [for k, v in local.engine_env : "${k}=${v}"]
   networks_advanced {
     name = docker_network.this.name
+  }
+  healthcheck {
+    test         = ["CMD", "/cuelearn", "healthcheck"]
+    interval     = "10s"
+    timeout      = "6s"
+    retries      = 6
+    start_period = "60s"
   }
   depends_on = [docker_container.postgres, docker_container.redis, docker_container.bucket]
 }

@@ -19,7 +19,7 @@ locals {
     DD_SERVICE = var.name
     DD_ENV     = var.environment
     DD_SITE    = var.datadog_site
-  } : {}
+  } : { DD_TRACE_ENABLED = "false" }
 
   # Settings every target gives the engine; targets add storage, database, cache and scheduler settings.
   engine_env = merge(
