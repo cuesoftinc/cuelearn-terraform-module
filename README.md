@@ -109,13 +109,22 @@ Production databases are deletion protected: turn protection off in your cloud f
 
 ## Checks
 
-`make check` runs every check (`make help` lists the rest):
+`make check` runs every check (`make help` lists the rest); the `check` workflow runs the same targets on every pull request and push to main:
 
 ```bash
+make fmt-check        # fails if a Terraform file is not formatted (make fmt formats them)
 make contract-check   # fails if a target drifts from the shared contract
-make validate         # tofu validate on each module and example
-make lint             # tflint on each module and example
-make fmt              # format the Terraform files
+make leak-check       # fails on an internal path, tool name, real email, project id or credential
+make validate         # terraform validate on each module and example
+make lint             # tflint (terraform, aws, azurerm and google rulesets) on each module and example
+```
+
+## Releases
+
+`make release` tags main and creates the GitHub release from main, and no workflow runs on it:
+
+```bash
+make release VERSION=vX.Y.Z NOTES="What changed."
 ```
 
 ## Licence
