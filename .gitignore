@@ -6,3 +6,4 @@ partner.tfvars
 .env
 crash.log
 .deploy-suffix
+.terraform-plugin-cache/
